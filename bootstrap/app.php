@@ -24,6 +24,7 @@ return Application::configure(basePath: dirname(__DIR__))
         App\Console\Commands\KhamReleaseAudit::class,
         App\Console\Commands\KhamPaymentReconciliationReport::class,
         App\Console\Commands\MyFatoorahSandboxCheck::class,
+        App\Console\Commands\ImportKhamCatalog::class,
     ])
     ->withMiddleware(function (Middleware $middleware): void {
         /*

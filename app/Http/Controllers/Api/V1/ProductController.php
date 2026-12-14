@@ -29,10 +29,14 @@ class ProductController extends Controller
         }
 
         if ($request->filled('search')) {
+            $search = trim((string) $request->search);
+
             $query->where(fn ($q) => $q
-                ->where('name', 'like', '%' . $request->search . '%')
-                ->orWhere('name_ar', 'like', '%' . $request->search . '%')
-                ->orWhereHas('variants', fn ($variant) => $variant->where('sku', 'like', '%' . $request->search . '%'))
+                ->where('name', 'like', '%' . $search . '%')
+                ->orWhere('name_ar', 'like', '%' . $search . '%')
+                ->orWhereHas('variants', fn ($variant) => $variant
+                    ->where('sku', 'like', '%' . $search . '%')
+                    ->orWhere('barcode', 'like', '%' . $search . '%'))
             );
         }
 
@@ -177,6 +181,7 @@ class ProductController extends Controller
             $variant = $product->variants()->create($variantData);
         }
 
+        $variant->ensureBarcode();
         $this->syncVariantPrices($variant, $prices);
         $this->syncVariantStocks(
             $variant,
