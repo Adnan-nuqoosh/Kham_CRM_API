@@ -1120,7 +1120,8 @@
             "schema": {
               "type": "string",
               "maxLength": 120
-            }
+            },
+            "description": "Search product names and sellable variant SKU or barcode using partial LIKE matching."
           },
           {
             "in": "query",
@@ -1165,7 +1166,7 @@
         ],
         "responses": {
           "200": {
-            "description": "STOREFRONT_PRODUCTS with pagination metadata and localized product variants including SKU, available_qty, ratings, category and brand.",
+            "description": "STOREFRONT_PRODUCTS with pagination metadata and localized product variants including SKU, available_qty, ratings, category and brand. Each public variant includes a nullable barcode field.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1236,7 +1237,7 @@
         ],
         "responses": {
           "200": {
-            "description": "STOREFRONT_PRODUCT",
+            "description": "STOREFRONT_PRODUCT Each public variant includes a nullable barcode field.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8561,6 +8562,11 @@
                 },
                 "in_stock": {
                   "type": "boolean"
+                },
+                "barcode": {
+                  "type": "string",
+                  "nullable": true,
+                  "description": "Persistent variant barcode; null when no barcode is assigned."
                 }
               }
             }
