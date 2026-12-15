@@ -32,7 +32,13 @@ class PublicStorefrontCatalogController extends Controller
         if (!empty($data['search'])) {
             $term = trim($data['search']);
             $query->where(fn ($q) => $q->where('name', 'like', '%'.$term.'%')
-                ->orWhere('name_ar', 'like', '%'.$term.'%'));
+                ->orWhere('name_ar', 'like', '%'.$term.'%')
+                ->orWhereHas('variants', function ($variant) use ($term, $market) {
+                    $this->sellableVariant($variant, $market)
+                        ->where(fn ($match) => $match
+                            ->where('sku', 'like', '%'.$term.'%')
+                            ->orWhere('barcode', 'like', '%'.$term.'%'));
+                }));
         }
         if (!empty($data['brand'])) {
             $query->whereHas('brand', fn ($q) => $q->where('slug', $data['brand'])
@@ -172,6 +178,7 @@ class PublicStorefrontCatalogController extends Controller
             'variants' => $variants->map(fn ($v) => [
                 'id' => $v->id,
                 'sku' => $v->sku,
+                'barcode' => $v->barcode,
                 'available_qty' => max(0, (int) ($stockByVariant->get($v->id)?->available ?? 0)),
                 'title' => $v->title,
                 'price' => $v->prices->first()?->price,
