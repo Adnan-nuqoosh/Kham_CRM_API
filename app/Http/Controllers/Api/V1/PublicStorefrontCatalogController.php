@@ -181,6 +181,8 @@ class PublicStorefrontCatalogController extends Controller
                 'barcode' => $v->barcode,
                 'available_qty' => max(0, (int) ($stockByVariant->get($v->id)?->available ?? 0)),
                 'title' => $v->title,
+                'option_values' => $v->option_values,
+                'weight_grams' => $v->weight_grams === null ? null : (int) $v->weight_grams,
                 'price' => $v->prices->first()?->price,
                 'compare_at_price' => $v->prices->first()?->compare_at_price,
                 'in_stock' => ($stockByVariant->get($v->id)?->available ?? 0) > 0,

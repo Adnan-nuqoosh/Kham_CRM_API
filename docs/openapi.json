@@ -1166,7 +1166,7 @@
         ],
         "responses": {
           "200": {
-            "description": "STOREFRONT_PRODUCTS with pagination metadata and localized product variants including SKU, available_qty, ratings, category and brand. Each public variant includes a nullable barcode field.",
+            "description": "STOREFRONT_PRODUCTS with pagination metadata and localized product variants including SKU, available_qty, ratings, category and brand. Each public variant includes a nullable barcode, an option_values object, and weight_grams.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1237,7 +1237,7 @@
         ],
         "responses": {
           "200": {
-            "description": "STOREFRONT_PRODUCT Each public variant includes a nullable barcode field.",
+            "description": "STOREFRONT_PRODUCT Each public variant includes a nullable barcode, an option_values object, and weight_grams.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1983,10 +1983,27 @@
                           "nullable": true
                         },
                         "option_values": {
-                          "type": "array",
+                          "type": "object",
                           "nullable": true,
-                          "items": {
-                            "type": "string"
+                          "additionalProperties": true,
+                          "description": "Variant attributes. Catalog rows use capacity, scent, color, and collection.",
+                          "properties": {
+                            "capacity": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "scent": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "color": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "collection": {
+                              "type": "string",
+                              "nullable": true
+                            }
                           }
                         },
                         "weight_grams": {
@@ -2284,10 +2301,27 @@
                           "nullable": true
                         },
                         "option_values": {
-                          "type": "array",
+                          "type": "object",
                           "nullable": true,
-                          "items": {
-                            "type": "string"
+                          "additionalProperties": true,
+                          "description": "Variant attributes. Catalog rows use capacity, scent, color, and collection.",
+                          "properties": {
+                            "capacity": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "scent": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "color": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "collection": {
+                              "type": "string",
+                              "nullable": true
+                            }
                           }
                         },
                         "weight_grams": {
@@ -2546,10 +2580,27 @@
                           "nullable": true
                         },
                         "option_values": {
-                          "type": "array",
+                          "type": "object",
                           "nullable": true,
-                          "items": {
-                            "type": "string"
+                          "additionalProperties": true,
+                          "description": "Variant attributes. Catalog rows use capacity, scent, color, and collection.",
+                          "properties": {
+                            "capacity": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "scent": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "color": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "collection": {
+                              "type": "string",
+                              "nullable": true
+                            }
                           }
                         },
                         "weight_grams": {
@@ -2809,10 +2860,27 @@
                           "nullable": true
                         },
                         "option_values": {
-                          "type": "array",
+                          "type": "object",
                           "nullable": true,
-                          "items": {
-                            "type": "string"
+                          "additionalProperties": true,
+                          "description": "Variant attributes. Catalog rows use capacity, scent, color, and collection.",
+                          "properties": {
+                            "capacity": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "scent": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "color": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "collection": {
+                              "type": "string",
+                              "nullable": true
+                            }
                           }
                         },
                         "weight_grams": {
@@ -8567,6 +8635,36 @@
                   "type": "string",
                   "nullable": true,
                   "description": "Persistent variant barcode; null when no barcode is assigned."
+                },
+                "option_values": {
+                  "type": "object",
+                  "nullable": true,
+                  "additionalProperties": true,
+                  "description": "Variant attributes. Catalog rows use capacity, scent, color, and collection.",
+                  "properties": {
+                    "capacity": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "scent": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "color": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "collection": {
+                      "type": "string",
+                      "nullable": true
+                    }
+                  }
+                },
+                "weight_grams": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "nullable": true,
+                  "description": "Shipping weight in grams. Null when the size is not stored as grams."
                 }
               }
             }
