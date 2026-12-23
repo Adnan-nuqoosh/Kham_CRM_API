@@ -3,6 +3,8 @@ namespace App\Http\Requests\Api\V1;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use App\Support\Ean13Barcode;
+use Illuminate\Support\Facades\DB;
 
 class ProductStoreRequest extends FormRequest
 {
@@ -65,6 +67,47 @@ class ProductStoreRequest extends FormRequest
             'variants.*.id' => ['nullable', 'integer', 'exists:product_variants,id'],
             'variants.*.sku' => ['sometimes', 'string', 'max:100', 'distinct'],
             'variants.*.barcode' => ['nullable', 'string', 'max:100'],
+            'variants.*.retail_barcode' => [
+                'sometimes',
+                'nullable',
+                'string',
+                'size:13',
+                'regex:/^[0-9]{13}$/D',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if ($value === null || $value === '') {
+                        return;
+                    }
+
+                    $barcode = (string) $value;
+                    if (!Ean13Barcode::isValid($barcode)) {
+                        $fail('Retail barcode must be a valid EAN-13 value with a correct check digit.');
+                        return;
+                    }
+
+                    preg_match('/^variants\.(\d+)\.retail_barcode$/', $attribute, $matches);
+                    $index = $matches[1] ?? null;
+                    $variantId = $index === null ? null : $this->input("variants.{$index}.id");
+
+                    $sameRequestCount = collect($this->input('variants', []))
+                        ->filter(fn ($variant) => is_array($variant)
+                            && (string) ($variant['retail_barcode'] ?? '') === $barcode)
+                        ->count();
+
+                    if ($sameRequestCount > 1) {
+                        $fail('Each retail barcode may only be assigned to one variant in a request.');
+                        return;
+                    }
+
+                    $existing = DB::table('product_variants')->where('retail_barcode', $barcode);
+                    if ($variantId) {
+                        $existing->where('id', '<>', (int) $variantId);
+                    }
+
+                    if ($existing->exists()) {
+                        $fail('This retail barcode is already assigned to another variant.');
+                    }
+                },
+            ],
             'variants.*.title' => ['nullable', 'string', 'max:255'],
             'variants.*.option_values' => ['nullable', 'array'],
             'variants.*.weight_grams' => ['nullable', 'integer', 'min:0'],
