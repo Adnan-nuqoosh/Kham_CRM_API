@@ -37,7 +37,8 @@ class PublicStorefrontCatalogController extends Controller
                     $this->sellableVariant($variant, $market)
                         ->where(fn ($match) => $match
                             ->where('sku', 'like', '%'.$term.'%')
-                            ->orWhere('barcode', 'like', '%'.$term.'%'));
+                            ->orWhere('barcode', 'like', '%'.$term.'%')
+                            ->orWhere('retail_barcode', 'like', '%'.$term.'%'));
                 }));
         }
         if (!empty($data['brand'])) {
@@ -179,6 +180,7 @@ class PublicStorefrontCatalogController extends Controller
                 'id' => $v->id,
                 'sku' => $v->sku,
                 'barcode' => $v->barcode,
+                'retail_barcode' => $v->retail_barcode,
                 'available_qty' => max(0, (int) ($stockByVariant->get($v->id)?->available ?? 0)),
                 'title' => $v->title,
                 'option_values' => $v->option_values,

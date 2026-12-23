@@ -125,6 +125,115 @@ final class KhamCatalogImportTest extends TestCase
         }
     }
 
+    public function test_catalog_import_stores_ean13_separately_and_preserves_internal_code128(): void
+    {
+        Category::create([
+            'name' => 'Intimate Salve',
+            'slug' => 'intimate-salve',
+            'is_active' => true,
+        ]);
+
+        $path = tempnam(sys_get_temp_dir(), 'kham-retail-barcode-');
+        file_put_contents($path, implode("\n", [
+            'category,product,capacity,scent,color,collection,barcode',
+            'Intimate Salve,Intimate Salve,50g,Oud Noir,Dark Grey,Main,0658606888722',
+        ]) . "\n");
+
+        try {
+            $this->artisan('kham:catalog-import', [
+                'file' => $path,
+                '--category-map' => json_encode(['Intimate Salve' => 'intimate-salve']),
+                '--commit' => true,
+            ])->assertExitCode(0);
+
+            $variant = ProductVariant::query()->firstOrFail();
+            $this->assertSame('0658606888722', $variant->retail_barcode);
+            $this->assertMatchesRegularExpression('/^KHAM[0-9]{8}$/', (string) $variant->barcode);
+        } finally {
+            @unlink($path);
+        }
+    }
+
+    public function test_catalog_import_rejects_invalid_ean13_before_writing(): void
+    {
+        Category::create([
+            'name' => 'Intimate Salve',
+            'slug' => 'intimate-salve',
+            'is_active' => true,
+        ]);
+
+        $path = tempnam(sys_get_temp_dir(), 'kham-invalid-retail-barcode-');
+        file_put_contents($path, implode("\n", [
+            'category,product,capacity,scent,color,collection,barcode',
+            'Intimate Salve,Intimate Salve,50g,Oud Noir,Dark Grey,Main,0658606888723',
+        ]) . "\n");
+
+        try {
+            $this->artisan('kham:catalog-import', [
+                'file' => $path,
+                '--category-map' => json_encode(['Intimate Salve' => 'intimate-salve']),
+            ])->assertExitCode(1);
+
+            $this->assertDatabaseCount('products', 0);
+            $this->assertDatabaseCount('product_variants', 0);
+        } finally {
+            @unlink($path);
+        }
+    }
+
+    public function test_catalog_import_normalizes_upc_a_to_ean13_before_saving(): void
+    {
+        Category::create([
+            'name' => 'Haircare',
+            'slug' => 'haircare',
+            'is_active' => true,
+        ]);
+
+        $path = tempnam(sys_get_temp_dir(), 'kham-upc-ean13-');
+        file_put_contents($path, implode("\n", [
+            'category,product,capacity,scent,color,collection,barcode',
+            'Hair Care,Shampoo,500 ml,Arabian Scent,Black,Main,619091133926',
+        ]) . "\n");
+
+        try {
+            $this->artisan('kham:catalog-import', [
+                'file' => $path,
+                '--category-map' => json_encode(['Hair Care' => 'haircare']),
+                '--commit' => true,
+            ])->assertExitCode(0);
+
+            $variant = ProductVariant::query()->firstOrFail();
+            $this->assertSame('0619091133926', $variant->retail_barcode);
+        } finally {
+            @unlink($path);
+        }
+    }
+
+    public function test_catalog_import_rejects_duplicate_gtin_after_upc_a_normalization(): void
+    {
+        $path = tempnam(sys_get_temp_dir(), 'kham-duplicate-gtin-');
+        file_put_contents($path, implode("\n", [
+            'category,product,capacity,scent,color,collection,barcode',
+            'Hair Care,Shampoo,500 ml,Arabian Scent,Black,Main,619091133926',
+            'Intimate Salve,Intimate Salve,50g,Fraise - Lavande,Red,Main,0619091133926',
+        ]) . "\n");
+
+        try {
+            $this->artisan('kham:catalog-import', [
+                'file' => $path,
+                '--category-map' => json_encode([
+                    'Hair Care' => 'haircare',
+                    'Intimate Salve' => 'intimate-salve',
+                ]),
+            ])->assertExitCode(1);
+
+            $this->assertDatabaseCount('products', 0);
+            $this->assertDatabaseCount('product_variants', 0);
+        } finally {
+            @unlink($path);
+        }
+    }
+
     private function makeCsv(): string
     {
         $path = tempnam(sys_get_temp_dir(), 'kham-catalog-');

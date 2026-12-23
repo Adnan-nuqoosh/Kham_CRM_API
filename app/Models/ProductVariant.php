@@ -12,6 +12,7 @@ class ProductVariant extends Model
         'product_id',
         'sku',
         'barcode',
+        'retail_barcode',
         'title',
         'option_values',
         'weight_grams',

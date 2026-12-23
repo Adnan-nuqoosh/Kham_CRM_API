@@ -36,7 +36,8 @@ class ProductController extends Controller
                 ->orWhere('name_ar', 'like', '%' . $search . '%')
                 ->orWhereHas('variants', fn ($variant) => $variant
                     ->where('sku', 'like', '%' . $search . '%')
-                    ->orWhere('barcode', 'like', '%' . $search . '%'))
+                    ->orWhere('barcode', 'like', '%' . $search . '%')
+                    ->orWhere('retail_barcode', 'like', '%' . $search . '%'))
             );
         }
 
