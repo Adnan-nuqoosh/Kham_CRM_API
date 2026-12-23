@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductVariant;
+use App\Support\Ean13Barcode;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -64,7 +65,7 @@ final class ImportKhamCatalog extends Command
     }
 
     /**
-     * @return array<int, array{category:string,product:string,capacity:?string,scent:?string,color:?string,collection:?string}>
+     * @return array<int, array{category:string,product:string,capacity:?string,scent:?string,color:?string,collection:?string,retail_barcode:?string}>
      */
     private function readRows(string $path): array
     {
@@ -92,7 +93,9 @@ final class ImportKhamCatalog extends Command
                 }
             }
 
+            $barcodeColumn = $headerMap['barcode'] ?? null;
             $rows = [];
+            $seenRetailBarcodes = [];
             $line = 1;
             while (($values = fgetcsv($handle, 0, ',', '"', '\\')) !== false) {
                 $line++;
@@ -107,6 +110,25 @@ final class ImportKhamCatalog extends Command
                         ? null
                         : $value;
                 }
+
+                $barcode = $barcodeColumn === null
+                    ? ''
+                    : trim((string) ($values[$barcodeColumn] ?? ''));
+                $barcode = $barcode === '' || Str::lower($barcode) === 'unknown'
+                    ? null
+                    : $barcode;
+
+                if ($barcode !== null) {
+                    if (!Ean13Barcode::isValid($barcode)) {
+                        throw new RuntimeException("CSV line {$line} has an invalid EAN-13 retail barcode.");
+                    }
+                    if (isset($seenRetailBarcodes[$barcode])) {
+                        throw new RuntimeException("Retail barcode {$barcode} appears more than once in the CSV.");
+                    }
+                    $seenRetailBarcodes[$barcode] = true;
+                }
+
+                $row['retail_barcode'] = $barcode;
 
                 if (!$row['category'] || !$row['product']) {
                     throw new RuntimeException("CSV line {$line} must include category and product.");
@@ -204,6 +226,7 @@ final class ImportKhamCatalog extends Command
 
             $sku = $this->makeSku($target['slug'], $row);
             $existingVariant = ProductVariant::query()->where('sku', $sku)->first();
+            $this->assertRetailBarcodeAssignment($row['retail_barcode'] ?? null, $existingVariant, "CSV row for SKU {$sku}");
 
             if ($existingVariant && $category && isset($productPlans[$groupKey])) {
                 $existingProduct = $this->findProduct($category, $row['product']);
@@ -322,6 +345,8 @@ final class ImportKhamCatalog extends Command
                     throw new RuntimeException("SKU {$sku} already belongs to product ID {$variant->product_id}.");
                 }
 
+                $this->assertRetailBarcodeAssignment($row['retail_barcode'] ?? null, $variant, "SKU {$sku}");
+
                 $attributes = [
                     'title' => $this->variantTitle($row),
                     'option_values' => [
@@ -332,6 +357,7 @@ final class ImportKhamCatalog extends Command
                         'source_category' => $row['category'],
                     ],
                     'weight_grams' => $this->weightInGrams($row['capacity']),
+                    'retail_barcode' => $row['retail_barcode'] ?? $variant?->retail_barcode,
                     'is_active' => true,
                 ];
 
@@ -360,7 +386,28 @@ final class ImportKhamCatalog extends Command
                 ['Existing variants reused', $reusedVariants],
             ]
         );
-        $this->line('Barcode values are stored on product variants. No images, prices, or stock quantities were changed.');
+        $this->line('Internal Code 128 barcodes are preserved; supplied EAN-13 values are stored separately as retail barcodes. No images, prices, or stock quantities were changed.');
+    }
+
+    private function assertRetailBarcodeAssignment(?string $retailBarcode, ?ProductVariant $variant, string $context): void
+    {
+        if ($retailBarcode === null || $retailBarcode === '') {
+            return;
+        }
+
+        if (!Ean13Barcode::isValid($retailBarcode)) {
+            throw new RuntimeException("{$context} has an invalid EAN-13 retail barcode.");
+        }
+
+        if ($variant && filled($variant->retail_barcode)
+            && !hash_equals((string) $variant->retail_barcode, $retailBarcode)) {
+            throw new RuntimeException("{$context} would replace an existing retail barcode. Existing labels are preserved; reconcile it manually.");
+        }
+
+        $owner = ProductVariant::query()->where('retail_barcode', $retailBarcode)->first();
+        if ($owner && (!$variant || $owner->id !== $variant->id)) {
+            throw new RuntimeException("Retail barcode {$retailBarcode} is already assigned to variant ID {$owner->id}.");
+        }
     }
 
     private function findProduct(Category $category, string $name): ?Product
