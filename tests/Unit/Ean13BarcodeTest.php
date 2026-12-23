@@ -29,6 +29,22 @@ final class Ean13BarcodeTest extends TestCase
         $this->assertFalse(Ean13Barcode::isValid('06586068887A2'));
     }
 
+    public function test_gtin12_upc_a_is_normalized_by_prefixing_zero(): void
+    {
+        $this->assertSame('0619091133926', Ean13Barcode::normalize('619091133926'));
+    }
+
+    public function test_valid_ean13_is_preserved_when_normalized(): void
+    {
+        $this->assertSame('0658606888722', Ean13Barcode::normalize('0658606888722'));
+    }
+
+    public function test_invalid_short_barcode_is_rejected_by_normalizer(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        Ean13Barcode::normalize('31');
+    }
+
     public function test_check_digit_is_calculated_without_losing_leading_zeroes(): void
     {
         $this->assertSame('2', Ean13Barcode::checkDigit('065860688872'));
