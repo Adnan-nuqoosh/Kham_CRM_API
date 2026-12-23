@@ -2089,6 +2089,14 @@
                               }
                             }
                           }
+                        },
+                        "retail_barcode": {
+                          "type": "string",
+                          "nullable": true,
+                          "minLength": 13,
+                          "maxLength": 13,
+                          "pattern": "^[0-9]{13}$",
+                          "description": "Retail EAN-13 barcode supplied for packaging; separate from the internal KHAM Code 128 barcode."
                         }
                       }
                     }
@@ -2407,6 +2415,14 @@
                               }
                             }
                           }
+                        },
+                        "retail_barcode": {
+                          "type": "string",
+                          "nullable": true,
+                          "minLength": 13,
+                          "maxLength": 13,
+                          "pattern": "^[0-9]{13}$",
+                          "description": "Retail EAN-13 barcode supplied for packaging; separate from the internal KHAM Code 128 barcode."
                         }
                       }
                     }
@@ -2686,6 +2702,14 @@
                               }
                             }
                           }
+                        },
+                        "retail_barcode": {
+                          "type": "string",
+                          "nullable": true,
+                          "minLength": 13,
+                          "maxLength": 13,
+                          "pattern": "^[0-9]{13}$",
+                          "description": "Retail EAN-13 barcode supplied for packaging; separate from the internal KHAM Code 128 barcode."
                         }
                       }
                     }
@@ -2966,6 +2990,14 @@
                               }
                             }
                           }
+                        },
+                        "retail_barcode": {
+                          "type": "string",
+                          "nullable": true,
+                          "minLength": 13,
+                          "maxLength": 13,
+                          "pattern": "^[0-9]{13}$",
+                          "description": "Retail EAN-13 barcode supplied for packaging; separate from the internal KHAM Code 128 barcode."
                         }
                       }
                     }
@@ -8665,6 +8697,14 @@
                   "minimum": 0,
                   "nullable": true,
                   "description": "Shipping weight in grams. Null when the size is not stored as grams."
+                },
+                "retail_barcode": {
+                  "type": "string",
+                  "nullable": true,
+                  "minLength": 13,
+                  "maxLength": 13,
+                  "pattern": "^[0-9]{13}$",
+                  "description": "Retail EAN-13 barcode supplied for packaging; separate from the internal KHAM Code 128 barcode."
                 }
               }
             }
