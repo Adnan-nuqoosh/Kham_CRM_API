@@ -15,6 +15,25 @@ final class Ean13Barcode
         return self::checkDigit(substr($value, 0, 12)) === $value[12];
     }
 
+    /**
+     * Normalize a GTIN-12/UPC-A value to its EAN-13 representation by
+     * prefixing the required leading zero. Existing EAN-13 values are kept.
+     */
+    public static function normalize(string $value): string
+    {
+        $value = trim($value);
+
+        if (preg_match('/^[0-9]{12}$/D', $value)) {
+            $value = '0'.$value;
+        }
+
+        if (!self::isValid($value)) {
+            throw new InvalidArgumentException('Retail barcode must be a valid GTIN-12 or EAN-13 value.');
+        }
+
+        return $value;
+    }
+
     public static function checkDigit(string $firstTwelveDigits): string
     {
         if (!preg_match('/^[0-9]{12}$/D', $firstTwelveDigits)) {
