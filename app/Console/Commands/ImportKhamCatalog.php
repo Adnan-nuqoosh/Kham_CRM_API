@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Support\Ean13Barcode;
+use InvalidArgumentException;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -119,8 +120,14 @@ final class ImportKhamCatalog extends Command
                     : $barcode;
 
                 if ($barcode !== null) {
-                    if (!Ean13Barcode::isValid($barcode)) {
-                        throw new RuntimeException("CSV line {$line} has an invalid EAN-13 retail barcode.");
+                    try {
+                        $barcode = Ean13Barcode::normalize($barcode);
+                    } catch (InvalidArgumentException $exception) {
+                        throw new RuntimeException(
+                            "CSV line {$line} has an invalid GTIN-12/UPC-A or EAN-13 retail barcode.",
+                            0,
+                            $exception
+                        );
                     }
                     if (isset($seenRetailBarcodes[$barcode])) {
                         throw new RuntimeException("Retail barcode {$barcode} appears more than once in the CSV.");
