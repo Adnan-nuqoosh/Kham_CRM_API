@@ -6,6 +6,7 @@
 - Each workbook row is imported as a product variant. Rows sharing the same product name and mapped CRM category are grouped under one product.
 - Existing products are reused only when the normalized product name and mapped category both match. The importer does not fuzzy-merge similar names or silently merge different sizes/scents.
 - \`Unknown\` and empty workbook values become null variant options.
+- The optional CSV `barcode` column contains supplied retail EAN-13 values. It is stored in `product_variants.retail_barcode`; blank cells remain null.
 - Product images, prices, cost prices, and stock quantities are not imported because the workbook does not provide those values.
 - Imported products are drafts by default. Use \`--activate\` only after product content and market prices are approved.
 
@@ -20,6 +21,8 @@ KHAM00000003
 \`\`\`
 
 The value is derived from the variant's database ID and saved once. Existing non-empty barcodes are preserved. The migration backfills existing variants that currently have no barcode. These values are valid alphanumeric payloads for Code 128 rendering by a label generator or scanner.
+
+Retail EAN-13 values are stored separately in `product_variants.retail_barcode`. This keeps existing internal Code 128 labels stable while allowing the six supplied Intimate Salve GTINs to be used on retail packaging. EAN-13 values must be 13 digits with a valid check digit and are unique across variants. An import will not replace a different retail barcode already assigned to a variant.
 
 ## Category mapping is deliberately explicit
 
@@ -53,5 +56,6 @@ For any new approved category slug, add \`--create-missing-categories\`. Add \`-
 - Re-running the same import does not create duplicate product groups or variants.
 - A generated SKU collision that belongs to a different product stops the transaction.
 - Existing custom barcodes are never replaced.
+- Existing internal Code 128 values stay in `barcode`; EAN-13 values are searched and returned through `retail_barcode`.
 - Barcode search is included in the authenticated CRM product list search, so a scanner that types a barcode into the product search can locate its product.
 - Review near-matches such as Hair Mask vs Repair Hair Mask, Body Oil vs Argan Body Oil, Moroccan Soap vs Moroccan Black Soap, and Butter vs Rose & Shea Body Butter before approving the category map/import.
