@@ -1,46 +1,46 @@
-category,product,capacity,scent,color,collection
-Deodorants,Deodorant,50g,Oud Noir,Dark Grey,Main
-Deodorants,Deodorant,50g,Musk Ambrette,Beige,Main
-Deodorants,Deodorant,50g,Lavender + Tea Tree,Mauve,Main
-Deodorants,Deodorant,50g,Scentless,Off-white,Main
-Deodorants,Deodorant,50g,Jasmine,Baby Blue,Seasonal
-Deodorants,Deodorant,50g,Tropical (Pear & Ylang),Tropical Yellow,Seasonal
-Deodorants,Deodorant,50g,Lemon,Lime Green,Seasonal
-Hair Care,Shampoo,500 ml,Arabian Scent,Black,Main
-Hair Care,Conditioner,500 ml,Arabian Scent,White,Main
-Hair Care,Hair Mask,250 ml,Arabian Scent,Black,Main
-Hair Care,Leave-in Cream,200 ml,Arabian Scent,Black,Main
-Hair Care,Hair Serum,100 ml,Arabian Scent,Black,Main
-Hair Care,Hair Tonic,200 ml,Arabian Scent,Black,Main
-Skin Care,Lotion,200g,Oud Noir,Dark Grey,Main
-Skin Care,Lotion,200g,Musk Ambrette,Beige,Main
-Skin Care,Lotion,200g,Saffron Cigar,Unknown,Main
-Skin Care,Lotion,200g,Woody Spice,Dark Brown,Main
-Skin Care,Lotion,200g,Coco Vanilla,Unknown,Main
-Skin Care,Lotion,200g,Pear & Ylang,Tropical Yellow,Seasonal
-Skin Care,Lotion,200g,Lemon Pulp,Unknown,Seasonal
-Skin Care,Cream,100g,Oud Noir,Dark Grey,Main
-Skin Care,Cream,100g,Musk Ambrette,Beige,Main
-Skin Care,Cream,100g,Saffron Cigar,Unknown,Main
-Skin Care,Cream,100g,Woody Spice,Dark Brown,Main
-Skin Care,Cream,100g,Coco Vanilla,Unknown,Main
-Skin Care,Cream,100g,Pear & Ylang,Tropical Yellow,Seasonal
-Skin Care,Cream,100g,Lemon Pulp,Unknown,Seasonal
-Skin Care,Butter,200g,Oud Noir,Dark Grey,Main
-Skin Care,Butter,200g,Musk Ambrette,Beige,Main
-Skin Care,Butter,200g,Saffron Cigar,Unknown,Main
-Skin Care,Butter,200g,Woody Spice,Dark Brown,Main
-Skin Care,Butter,200g,Coco Vanilla,Unknown,Main
-Skin Care,Butter,200g,Pear & Ylang,Tropical Yellow,Seasonal
-Skin Care,Butter,200g,Lemon Pulp,Unknown,Seasonal
-Body Oil,Body Oil,Unknown,Rose Vanilla,Unknown,Unknown
-Body Oil,Body Oil,Unknown,Floral,Unknown,Unknown
-Bath,Shower Gel,Unknown,Unknown,Unknown,Unknown
-Bath,Moroccan Soap,Unknown,Unknown,Unknown,Unknown
-Bath,Scrubs,Unknown,Unknown,Unknown,Unknown
-Intimate Salve,Intimate Salve,50g,Oud Noir,Dark Grey,Main
-Intimate Salve,Intimate Salve,50g,Woody Spice,Dark Brown,Main
-Intimate Salve,Intimate Salve,50g,Rose Seduction,Maroon - Burgundy,Main
-Intimate Salve,Intimate Salve,50g,Musk Poudre,Pale Rose,Main
-Intimate Salve,Intimate Salve,50g,Fraise - Lavande,Red,Main
-Intimate Salve,Intimate Salve,50g,Petals Absolut,Pink,Main
+category,product,capacity,scent,color,collection,manager_barcode
+Deodorants,Deodorant,50g,Oud Noir,Dark Grey,Main,200000000001
+Deodorants,Deodorant,50g,Musk Ambrette,Beige,Main,200000000002
+Deodorants,Deodorant,50g,Lavender + Tea Tree,Mauve,Main,200000000003
+Deodorants,Deodorant,50g,Scentless,Off-white,Main,200000000004
+Deodorants,Deodorant,50g,Jasmine,Baby Blue,Seasonal,200000000005
+Deodorants,Deodorant,50g,Tropical (Pear & Ylang),Tropical Yellow,Seasonal,200000000006
+Deodorants,Deodorant,50g,Lemon,Lime Green,Seasonal,200000000007
+Hair Care,Shampoo,500 ml,Arabian Scent,Black,Main,200000000008
+Hair Care,Conditioner,500 ml,Arabian Scent,White,Main,200000000009
+Hair Care,Hair Mask,250 ml,Arabian Scent,Black,Main,200000000010
+Hair Care,Leave-in Cream,200 ml,Arabian Scent,Black,Main,200000000011
+Hair Care,Hair Serum,100 ml,Arabian Scent,Black,Main,200000000012
+Hair Care,Hair Tonic,200 ml,Arabian Scent,Black,Main,200000000013
+Skin Care,Lotion,200g,Oud Noir,Dark Grey,Main,200000000014
+Skin Care,Lotion,200g,Musk Ambrette,Beige,Main,200000000015
+Skin Care,Lotion,200g,Saffron Cigar,Unknown,Main,200000000016
+Skin Care,Lotion,200g,Woody Spice,Dark Brown,Main,200000000017
+Skin Care,Lotion,200g,Coco Vanilla,Unknown,Main,200000000018
+Skin Care,Lotion,200g,Pear & Ylang,Tropical Yellow,Seasonal,200000000019
+Skin Care,Lotion,200g,Lemon Pulp,Unknown,Seasonal,200000000020
+Skin Care,Cream,100g,Oud Noir,Dark Grey,Main,200000000021
+Skin Care,Cream,100g,Musk Ambrette,Beige,Main,200000000022
+Skin Care,Cream,100g,Saffron Cigar,Unknown,Main,200000000023
+Skin Care,Cream,100g,Woody Spice,Dark Brown,Main,200000000024
+Skin Care,Cream,100g,Coco Vanilla,Unknown,Main,200000000025
+Skin Care,Cream,100g,Pear & Ylang,Tropical Yellow,Seasonal,200000000026
+Skin Care,Cream,100g,Lemon Pulp,Unknown,Seasonal,200000000027
+Skin Care,Butter,200g,Oud Noir,Dark Grey,Main,200000000028
+Skin Care,Butter,200g,Musk Ambrette,Beige,Main,200000000029
+Skin Care,Butter,200g,Saffron Cigar,Unknown,Main,200000000030
+Skin Care,Butter,200g,Woody Spice,Dark Brown,Main,200000000031
+Skin Care,Butter,200g,Coco Vanilla,Unknown,Main,200000000032
+Skin Care,Butter,200g,Pear & Ylang,Tropical Yellow,Seasonal,200000000033
+Skin Care,Butter,200g,Lemon Pulp,Unknown,Seasonal,200000000034
+Body Oil,Body Oil,Unknown,Rose Vanilla,Unknown,Unknown,200000000035
+Body Oil,Body Oil,Unknown,Floral,Unknown,Unknown,200000000036
+Bath,Shower Gel,Unknown,Unknown,Unknown,Unknown,200000000037
+Bath,Moroccan Soap,Unknown,Unknown,Unknown,Unknown,200000000038
+Bath,Scrubs,Unknown,Unknown,Unknown,Unknown,200000000039
+Intimate Salve,Intimate Salve,50g,Oud Noir,Dark Grey,Main,200000000040
+Intimate Salve,Intimate Salve,50g,Woody Spice,Dark Brown,Main,200000000041
+Intimate Salve,Intimate Salve,50g,Rose Seduction,Maroon - Burgundy,Main,200000000042
+Intimate Salve,Intimate Salve,50g,Musk Poudre,Pale Rose,Main,200000000043
+Intimate Salve,Intimate Salve,50g,Fraise - Lavande,Red,Main,200000000044
+Intimate Salve,Intimate Salve,50g,Petals Absolut,Pink,Main,200000000045
