@@ -4,7 +4,7 @@
 - The existing `barcode` field remains the persistent KHAM-prefixed Code 128 payload; it is not overwritten by manager barcodes.
 - Each manager barcode is unique across variants. Product API search and public storefront search match either barcode field.
 - New variants created through the product API automatically receive the next available reserved barcode from `200000000046`–`200000000050`. When all five are used, creation is rejected with a validation error; obtain additional labels rather than inventing values.
-- The first 45 labels must be assigned only from an explicit product/variant mapping. The importer must not infer assignments from row order.
+- The first 45 labels must be assigned only from an explicit product/variant mapping. The importer accepts an optional `manager_barcode` CSV column and must not infer assignments from row order. Blank values preserve existing assignments.
 
 # KHAM Cairo catalog import and barcodes
 
