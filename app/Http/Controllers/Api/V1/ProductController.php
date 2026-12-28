@@ -36,7 +36,8 @@ class ProductController extends Controller
                 ->orWhere('name_ar', 'like', '%' . $search . '%')
                 ->orWhereHas('variants', fn ($variant) => $variant
                     ->where('sku', 'like', '%' . $search . '%')
-                    ->orWhere('barcode', 'like', '%' . $search . '%'))
+                    ->orWhere('barcode', 'like', '%' . $search . '%')
+                    ->orWhere('manager_barcode', 'like', '%' . $search . '%'))
             );
         }
 
@@ -179,6 +180,9 @@ class ProductController extends Controller
             }
 
             $variant = $product->variants()->create($variantData);
+            if (blank($variant->manager_barcode)) {
+                app(\App\Services\ReservedManagerBarcodeAllocator::class)->assignTo($variant);
+            }
         }
 
         $variant->ensureBarcode();
