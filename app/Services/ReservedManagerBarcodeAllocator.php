@@ -16,15 +16,23 @@ final class ReservedManagerBarcodeAllocator
             return (string) $variant->manager_barcode;
         }
 
+        $assigned = ProductVariant::query()
+            ->whereBetween('manager_barcode', [
+                (string) self::FIRST_RESERVED,
+                (string) self::LAST_RESERVED,
+            ])
+            ->lockForUpdate()
+            ->pluck('manager_barcode')
+            ->all();
+
+        $assigned = array_fill_keys($assigned, true);
+
         for ($number = self::FIRST_RESERVED; $number <= self::LAST_RESERVED; $number++) {
             $candidate = (string) $number;
-            $alreadyAssigned = ProductVariant::query()
-                ->where('manager_barcode', $candidate)
-                ->lockForUpdate()
-                ->exists();
 
-            if (!$alreadyAssigned) {
+            if (!isset($assigned[$candidate])) {
                 $variant->forceFill(['manager_barcode' => $candidate])->save();
+
                 return $candidate;
             }
         }
