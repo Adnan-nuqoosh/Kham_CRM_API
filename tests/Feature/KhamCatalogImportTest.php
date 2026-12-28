@@ -125,6 +125,35 @@ final class KhamCatalogImportTest extends TestCase
         }
     }
 
+    public function test_catalog_import_preserves_exact_manager_barcode_from_explicit_csv_mapping(): void
+    {
+        Category::create([
+            'name' => 'Haircare',
+            'slug' => 'haircare',
+            'is_active' => true,
+        ]);
+
+        $path = tempnam(sys_get_temp_dir(), 'kham-manager-barcode-');
+        file_put_contents($path, implode("\n", [
+            'category,product,capacity,scent,color,collection,manager_barcode',
+            'Hair Care,Shampoo,500 ml,Arabian Scent,Black,Main,200000000001',
+        ]) . "\n");
+
+        try {
+            $this->artisan('kham:catalog-import', [
+                'file' => $path,
+                '--category-map' => json_encode(['Hair Care' => 'haircare']),
+                '--commit' => true,
+            ])->assertExitCode(0);
+
+            $variant = ProductVariant::query()->firstOrFail();
+            $this->assertSame('200000000001', $variant->manager_barcode);
+            $this->assertStringStartsWith('KHAM', $variant->barcode);
+        } finally {
+            @unlink($path);
+        }
+    }
+
     private function makeCsv(): string
     {
         $path = tempnam(sys_get_temp_dir(), 'kham-catalog-');
