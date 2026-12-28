@@ -1,3 +1,11 @@
+## Manager-supplied internal barcodes
+
+- `manager_barcode` stores the manager's exact 12-digit numeric barcode (`200000000001`–`200000000050`). Do not add a leading zero, append a check digit, or apply EAN-13 validation.
+- The existing `barcode` field remains the persistent KHAM-prefixed Code 128 payload; it is not overwritten by manager barcodes.
+- Each manager barcode is unique across variants. Product API search and public storefront search match either barcode field.
+- New variants created through the product API automatically receive the next available reserved barcode from `200000000046`–`200000000050`. When all five are used, creation is rejected with a validation error; obtain additional labels rather than inventing values.
+- The first 45 labels must be assigned only from an explicit product/variant mapping. The importer must not infer assignments from row order.
+
 # KHAM Cairo catalog import and barcodes
 
 ## What is included
