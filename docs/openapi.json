@@ -8665,6 +8665,14 @@
                   "minimum": 0,
                   "nullable": true,
                   "description": "Shipping weight in grams. Null when the size is not stored as grams."
+                },
+                "manager_barcode": {
+                  "type": "string",
+                  "nullable": true,
+                  "minLength": 12,
+                  "maxLength": 12,
+                  "pattern": "^[0-9]{12}$",
+                  "description": "Manager-supplied 12-digit barcode, stored exactly as provided."
                 }
               }
             }

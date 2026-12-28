@@ -125,6 +125,56 @@ final class KhamCatalogImportTest extends TestCase
         }
     }
 
+    public function test_catalog_import_preserves_exact_manager_barcode_from_explicit_csv_mapping(): void
+    {
+        Category::create([
+            'name' => 'Haircare',
+            'slug' => 'haircare',
+            'is_active' => true,
+        ]);
+
+        $path = tempnam(sys_get_temp_dir(), 'kham-manager-barcode-');
+        file_put_contents($path, implode("\n", [
+            'category,product,capacity,scent,color,collection,manager_barcode',
+            'Hair Care,Shampoo,500 ml,Arabian Scent,Black,Main,200000000001',
+        ]) . "\n");
+
+        try {
+            $this->artisan('kham:catalog-import', [
+                'file' => $path,
+                '--category-map' => json_encode(['Hair Care' => 'haircare']),
+                '--commit' => true,
+            ])->assertExitCode(0);
+
+            $variant = ProductVariant::query()->firstOrFail();
+            $this->assertSame('200000000001', $variant->manager_barcode);
+            $this->assertStringStartsWith('KHAM', $variant->barcode);
+        } finally {
+            @unlink($path);
+        }
+    }
+
+    public function test_kham_catalog_csv_maps_first_45_barcodes_and_keeps_last_five_reserved(): void
+    {
+        $handle = fopen(database_path('data/kham_catalog_products.csv'), 'rb');
+        $this->assertNotFalse($handle);
+
+        $headers = fgetcsv($handle);
+        $barcodeIndex = array_search('manager_barcode', $headers, true);
+        $this->assertNotFalse($barcodeIndex);
+
+        $barcodes = [];
+        while (($row = fgetcsv($handle)) !== false) {
+            $barcodes[] = $row[$barcodeIndex] ?? null;
+        }
+        fclose($handle);
+
+        $this->assertCount(45, $barcodes);
+        $this->assertSame('200000000001', $barcodes[0]);
+        $this->assertSame('200000000045', $barcodes[44]);
+        $this->assertCount(45, array_unique($barcodes));
+    }
+
     private function makeCsv(): string
     {
         $path = tempnam(sys_get_temp_dir(), 'kham-catalog-');

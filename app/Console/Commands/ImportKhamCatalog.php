@@ -64,7 +64,7 @@ final class ImportKhamCatalog extends Command
     }
 
     /**
-     * @return array<int, array{category:string,product:string,capacity:?string,scent:?string,color:?string,collection:?string}>
+     * @return array<int, array{category:string,product:string,capacity:?string,scent:?string,color:?string,collection:?string,manager_barcode:?string}>
      */
     private function readRows(string $path): array
     {
@@ -92,6 +92,8 @@ final class ImportKhamCatalog extends Command
                 }
             }
 
+            $managerBarcodeColumn = $headerMap['manager_barcode'] ?? null;
+            $seenManagerBarcodes = [];
             $rows = [];
             $line = 1;
             while (($values = fgetcsv($handle, 0, ',', '"', '\\')) !== false) {
@@ -107,6 +109,21 @@ final class ImportKhamCatalog extends Command
                         ? null
                         : $value;
                 }
+
+                $managerBarcode = $managerBarcodeColumn === null
+                    ? ''
+                    : trim((string) ($values[$managerBarcodeColumn] ?? ''));
+                $managerBarcode = $managerBarcode === '' ? null : $managerBarcode;
+                if ($managerBarcode !== null) {
+                    if (!preg_match('/^[0-9]{12}$/D', $managerBarcode)) {
+                        throw new RuntimeException("CSV line {$line} manager_barcode must contain exactly 12 digits.");
+                    }
+                    if (isset($seenManagerBarcodes[$managerBarcode])) {
+                        throw new RuntimeException("Manager barcode {$managerBarcode} appears more than once in the CSV.");
+                    }
+                    $seenManagerBarcodes[$managerBarcode] = true;
+                }
+                $row['manager_barcode'] = $managerBarcode;
 
                 if (!$row['category'] || !$row['product']) {
                     throw new RuntimeException("CSV line {$line} must include category and product.");
@@ -204,6 +221,7 @@ final class ImportKhamCatalog extends Command
 
             $sku = $this->makeSku($target['slug'], $row);
             $existingVariant = ProductVariant::query()->where('sku', $sku)->first();
+            $this->assertManagerBarcodeAssignment($row['manager_barcode'] ?? null, $existingVariant, "CSV row for SKU {$sku}");
 
             if ($existingVariant && $category && isset($productPlans[$groupKey])) {
                 $existingProduct = $this->findProduct($category, $row['product']);
@@ -322,6 +340,8 @@ final class ImportKhamCatalog extends Command
                     throw new RuntimeException("SKU {$sku} already belongs to product ID {$variant->product_id}.");
                 }
 
+                $this->assertManagerBarcodeAssignment($row['manager_barcode'] ?? null, $variant, "SKU {$sku}");
+
                 $attributes = [
                     'title' => $this->variantTitle($row),
                     'option_values' => [
@@ -332,6 +352,7 @@ final class ImportKhamCatalog extends Command
                         'source_category' => $row['category'],
                     ],
                     'weight_grams' => $this->weightInGrams($row['capacity']),
+                    'manager_barcode' => $row['manager_barcode'] ?? $variant?->manager_barcode,
                     'is_active' => true,
                 ];
 
@@ -361,6 +382,27 @@ final class ImportKhamCatalog extends Command
             ]
         );
         $this->line('Barcode values are stored on product variants. No images, prices, or stock quantities were changed.');
+    }
+
+    private function assertManagerBarcodeAssignment(?string $managerBarcode, ?ProductVariant $variant, string $context): void
+    {
+        if ($managerBarcode === null || $managerBarcode === '') {
+            return;
+        }
+
+        if (!preg_match('/^[0-9]{12}$/D', $managerBarcode)) {
+            throw new RuntimeException("{$context} has an invalid 12-digit manager barcode.");
+        }
+
+        if ($variant && filled($variant->manager_barcode)
+            && !hash_equals((string) $variant->manager_barcode, $managerBarcode)) {
+            throw new RuntimeException("{$context} would replace an existing manager barcode. Existing assignments are preserved.");
+        }
+
+        $owner = ProductVariant::query()->where('manager_barcode', $managerBarcode)->first();
+        if ($owner && (!$variant || $owner->id !== $variant->id)) {
+            throw new RuntimeException("Manager barcode {$managerBarcode} is already assigned to variant ID {$owner->id}.");
+        }
     }
 
     private function findProduct(Category $category, string $name): ?Product
