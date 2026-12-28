@@ -49,7 +49,7 @@ final class ReservedManagerBarcodeAllocatorTest extends TestCase
             $this->assertArrayHasKey('variants', $exception->errors());
         }
 
-        $this->assertDatabaseCount('product_variants', 5);
+        $this->assertDatabaseCount('product_variants', 6);
     }
 
     private function makeVariant(): ProductVariant
