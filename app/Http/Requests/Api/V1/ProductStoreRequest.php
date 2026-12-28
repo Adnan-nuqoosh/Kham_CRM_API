@@ -65,6 +65,25 @@ class ProductStoreRequest extends FormRequest
             'variants.*.id' => ['nullable', 'integer', 'exists:product_variants,id'],
             'variants.*.sku' => ['sometimes', 'string', 'max:100', 'distinct'],
             'variants.*.barcode' => ['nullable', 'string', 'max:100'],
+            'variants.*.manager_barcode' => [
+                'sometimes', 'nullable', 'string', 'size:12', 'regex:/^[0-9]{12}$/D', 'distinct',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if ($value === null || $value === '') {
+                        return;
+                    }
+                    preg_match('/^variants\.(\d+)\.manager_barcode$/', $attribute, $matches);
+                    $index = $matches[1] ?? null;
+                    $variantId = $index === null ? null : $this->input("variants.{$index}.id");
+                    $query = \Illuminate\Support\Facades\DB::table('product_variants')
+                        ->where('manager_barcode', (string) $value);
+                    if ($variantId) {
+                        $query->where('id', '<>', (int) $variantId);
+                    }
+                    if ($query->exists()) {
+                        $fail('This manager barcode is already assigned to another variant.');
+                    }
+                },
+            ],
             'variants.*.title' => ['nullable', 'string', 'max:255'],
             'variants.*.option_values' => ['nullable', 'array'],
             'variants.*.weight_grams' => ['nullable', 'integer', 'min:0'],
