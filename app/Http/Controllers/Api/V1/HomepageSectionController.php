@@ -1,15 +1,14 @@
 <?php
 
-namespace App\\Http\\Controllers\\Api\\V1;
+namespace App\Http\Controllers\Api\V1;
 
-use App\\Http\\Controllers\\Controller;
-use App\\Models\\Category;
-use App\\Models\\HomepageSection;
-use App\\Support\\ApiResponse;
-use App\\Support\\PaginationMeta;
-use Illuminate\\Http\\Request;
-use Illuminate\\Validation\\Rule;
-use Illuminate\\Validation\\ValidationException;
+use App\Http\Controllers\Controller;
+use App\Models\Category;
+use App\Models\HomepageSection;
+use App\Support\ApiResponse;
+use App\Support\PaginationMeta;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class HomepageSectionController extends Controller
 {
@@ -27,7 +26,7 @@ class HomepageSectionController extends Controller
             'subtitle_en' => ['sometimes', 'nullable', 'string', 'max:5000'],
             'subtitle_ar' => ['sometimes', 'nullable', 'string', 'max:5000'],
             'image_url' => ['sometimes', 'nullable', 'url', 'max:1000'],
-            'link_url' => ['sometimes', 'nullable', 'string', 'max:1000', 'regex:/^(\\/(?!\\/)|https:\\/\\/)/'],
+            'link_url' => ['sometimes', 'nullable', 'string', 'max:1000', 'regex:/^(\/(?!\/)|https:\/\/)/'],
             'content' => ['sometimes', 'nullable', 'array'],
             'sort_order' => ['sometimes', 'integer', 'min:0', 'max:1000000'],
             'is_published' => ['sometimes', 'boolean'],
@@ -42,7 +41,7 @@ class HomepageSectionController extends Controller
             $rules['content.slides.*.subheading_ar'] = ['sometimes', 'nullable', 'string', 'max:5000'];
             $rules['content.slides.*.button_text_en'] = ['sometimes', 'nullable', 'string', 'max:100'];
             $rules['content.slides.*.button_text_ar'] = ['sometimes', 'nullable', 'string', 'max:100'];
-            $rules['content.slides.*.button_url'] = ['sometimes', 'nullable', 'string', 'max:1000', 'regex:/^(\\/(?!\\/)|https:\\/\\/)/'];
+            $rules['content.slides.*.button_url'] = ['sometimes', 'nullable', 'string', 'max:1000', 'regex:/^(\/(?!\/)|https:\/\/)/'];
             $rules['content.slides.*.background_image_url'] = ['required_with:content.slides', 'url', 'max:1000'];
             $rules['content.slides.*.sort_order'] = ['sometimes', 'integer', 'min:0', 'max:1000000'];
             $rules['content.slides.*.is_published'] = ['sometimes', 'boolean'];
