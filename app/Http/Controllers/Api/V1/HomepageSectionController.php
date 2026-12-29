@@ -22,7 +22,7 @@ class HomepageSectionController extends Controller
         $rules = [
             'key' => [$required, 'string', 'max:100', 'regex:/^[a-z0-9][a-z0-9_-]*$/'],
             'type' => [$required, Rule::in(self::TYPES)],
-            'title_en' => [$type === 'build_your_routine' ? 'sometimes' : $required, 'string', 'max:255'],
+            'title_en' => [$required, 'string', 'max:255'],
             'title_ar' => ['sometimes', 'nullable', 'string', 'max:255'],
             'subtitle_en' => ['sometimes', 'nullable', 'string', 'max:5000'],
             'subtitle_ar' => ['sometimes', 'nullable', 'string', 'max:5000'],
@@ -35,7 +35,7 @@ class HomepageSectionController extends Controller
 
         if ($type === 'hero') {
             $rules['content'] = [$required, 'array'];
-            $rules['content.slides'] = [$required, 'array', 'min:1'];
+            $rules['content.slides'] = [$create ? 'required' : 'required_with:content', 'array', 'min:1'];
             $rules['content.slides.*.heading_en'] = ['required_with:content.slides', 'string', 'max:255'];
             $rules['content.slides.*.heading_ar'] = ['sometimes', 'nullable', 'string', 'max:255'];
             $rules['content.slides.*.subheading_en'] = ['sometimes', 'nullable', 'string', 'max:5000'];
@@ -43,13 +43,13 @@ class HomepageSectionController extends Controller
             $rules['content.slides.*.button_text_en'] = ['sometimes', 'nullable', 'string', 'max:100'];
             $rules['content.slides.*.button_text_ar'] = ['sometimes', 'nullable', 'string', 'max:100'];
             $rules['content.slides.*.button_url'] = ['sometimes', 'nullable', 'string', 'max:1000', 'regex:/^(\\/(?!\\/)|https:\\/\\/)/'];
-            $rules['content.slides.*.background_image_url'] = ['required', 'url', 'max:1000'];
+            $rules['content.slides.*.background_image_url'] = ['required_with:content.slides', 'url', 'max:1000'];
             $rules['content.slides.*.sort_order'] = ['sometimes', 'integer', 'min:0', 'max:1000000'];
             $rules['content.slides.*.is_published'] = ['sometimes', 'boolean'];
         } elseif ($type === 'build_your_routine') {
             $rules['content'] = [$required, 'array'];
-            $rules['content.category_ids'] = [$required, 'array', 'min:1'];
-            $rules['content.category_ids.*'] = ['required', 'integer', 'distinct', 'exists:categories,id'];
+            $rules['content.category_ids'] = [$create ? 'required' : 'required_with:content', 'array', 'min:1'];
+            $rules['content.category_ids.*'] = ['required', 'integer', 'distinct', Rule::exists('categories', 'id')->where('is_active', true)];
         } elseif ($type === 'parallax') {
             $rules['content'] = [$required, 'array'];
             $rules['content.body_en'] = ['required_with:content', 'string', 'max:10000'];
