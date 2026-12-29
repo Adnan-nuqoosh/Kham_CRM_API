@@ -36,7 +36,7 @@ class HomepageSectionController extends Controller
         if ($type === 'hero') {
             $rules['content'] = [$required, 'array'];
             $rules['content.slides'] = [$required, 'array', 'min:1'];
-            $rules['content.slides.*.heading_en'] = ['required', 'string', 'max:255'];
+            $rules['content.slides.*.heading_en'] = ['required_with:content.slides', 'string', 'max:255'];
             $rules['content.slides.*.heading_ar'] = ['sometimes', 'nullable', 'string', 'max:255'];
             $rules['content.slides.*.subheading_en'] = ['sometimes', 'nullable', 'string', 'max:5000'];
             $rules['content.slides.*.subheading_ar'] = ['sometimes', 'nullable', 'string', 'max:5000'];
@@ -52,7 +52,7 @@ class HomepageSectionController extends Controller
             $rules['content.category_ids.*'] = ['required', 'integer', 'distinct', 'exists:categories,id'];
         } elseif ($type === 'parallax') {
             $rules['content'] = [$required, 'array'];
-            $rules['content.body_en'] = [$required, 'string', 'max:10000'];
+            $rules['content.body_en'] = ['required_with:content', 'string', 'max:10000'];
             $rules['content.body_ar'] = ['sometimes', 'nullable', 'string', 'max:10000'];
             $rules['image_url'] = [$required, 'url', 'max:1000'];
         }
