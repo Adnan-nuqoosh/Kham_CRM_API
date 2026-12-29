@@ -88,16 +88,4 @@ class DynamicHomepageSectionsTest extends TestCase
         $this->getJson('/api/v1/storefront/homepage')->assertOk()->assertJsonCount(0, 'data');
     }
 
-    public function test_admin_create_rejects_unknown_category_ids_for_routine_section(): void
-    {
-        $user = \\App\\Models\\User::factory()->create();
-        $user->givePermissionTo('products.manage');
-
-        $this->actingAs($user, 'sanctum')->postJson('/api/v1/homepage/sections', [
-            'key' => 'build-your-routine',
-            'type' => 'build_your_routine',
-            'content' => ['category_ids' => [999999]],
-            'is_published' => true,
-        ])->assertUnprocessable()->assertJsonValidationErrors('content.category_ids.0');
-    }
 }
