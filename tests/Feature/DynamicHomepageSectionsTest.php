@@ -1,11 +1,11 @@
 <?php
 
-namespace Tests\\Feature;
+namespace Tests\Feature;
 
-use App\\Models\\Category;
-use App\\Models\\HomepageSection;
-use Illuminate\\Foundation\\Testing\\RefreshDatabase;
-use Illuminate\\Foundation\\Testing\\TestCase;
+use App\Models\Category;
+use App\Models\HomepageSection;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\TestCase;
 
 class DynamicHomepageSectionsTest extends TestCase
 {
