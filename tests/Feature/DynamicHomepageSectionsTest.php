@@ -37,7 +37,7 @@ class DynamicHomepageSectionsTest extends TestCase
     public function test_build_your_routine_returns_selected_categories_in_admin_order(): void
     {
         $first = Category::create(['name' => 'Skincare', 'slug' => 'skincare', 'is_active' => true]);
-        $second = Category::create(['name' => 'Bodycare'undefined, 'slug' => 'bodycare', 'is_active' => true]);
+        $second = Category::create(['name' => 'Bodycare', 'slug' => 'bodycare', 'is_active' => true]);
 
         HomepageSection::create([
             'key' => 'build-your-routine',
