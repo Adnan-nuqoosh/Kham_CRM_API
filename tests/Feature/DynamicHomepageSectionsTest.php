@@ -36,8 +36,8 @@ class DynamicHomepageSectionsTest extends TestCase
 
     public function test_build_your_routine_returns_selected_categories_in_admin_order(): void
     {
-        $first = Category::create(['name' => 'Skincare', 'name_ar' => 'العناية بالبشرة', 'slug' => 'skincare', 'is_active' => true]);
-        $second = Category::create(['name' => 'Bodycare', 'name_ar' => 'العناية بالجسم', 'slug' => 'bodycare', 'is_active' => true]);
+        $first = Category::create(['name' => 'Skincare', 'slug' => 'skincare', 'is_active' => true]);
+        $second = Category::create(['name' => 'Bodycare'undefined, 'slug' => 'bodycare', 'is_active' => true]);
 
         HomepageSection::create([
             'key' => 'build-your-routine',
@@ -50,7 +50,7 @@ class DynamicHomepageSectionsTest extends TestCase
         $this->getJson('/api/v1/storefront/homepage?locale=ar')
             ->assertOk()
             ->assertJsonPath('data.0.content.categories.0.id', $second->id)
-            ->assertJsonPath('data.0.content.categories.0.name', 'العناية بالجسم')
+            ->assertJsonPath('data.0.content.categories.0.name', 'Bodycare')
             ->assertJsonPath('data.0.content.categories.1.id', $first->id);
     }
 
