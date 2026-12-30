@@ -1,16 +1,16 @@
 <?php
 
-namespace Tests\\Feature;
+namespace Tests\Feature;
 
-use App\\Models\\HomepageSection;
-use App\\Models\\Ritual;
-use App\\Models\\User;
-use Illuminate\\Foundation\\Testing\\RefreshDatabase;
-use Illuminate\\Foundation\\Testing\\TestCase;
-use Illuminate\\Http\\UploadedFile;
-use Illuminate\\Support\\Facades\\Storage;
-use Laravel\\Sanctum\\Sanctum;
-use Spatie\\Permission\\Models\\Permission;
+use App\Models\HomepageSection;
+use App\Models\Ritual;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\TestCase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Laravel\Sanctum\Sanctum;
+use Spatie\Permission\Models\Permission;
 
 final class CmsImageUploadsTest extends TestCase
 {
