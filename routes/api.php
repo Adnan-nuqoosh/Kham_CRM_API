@@ -122,6 +122,12 @@ Route::prefix('v1')->group(function () {
         Route::post('/product-reviews', [ProductReviewController::class, 'store'])->middleware('permission:products.manage');
         Route::patch('/product-reviews/{review}/moderate', [ProductReviewController::class, 'moderate'])->middleware('permission:products.manage');
         Route::get('/homepage/sections', [\App\Http\Controllers\Api\V1\HomepageSectionController::class, 'index'])->middleware('permission:products.view');
+        Route::post('/homepage/images', [\App\Http\Controllers\Api\V1\HomepageSectionController::class, 'uploadHeroImage'])->middleware('permission:products.manage');
+        Route::delete('/homepage/images', [\App\Http\Controllers\Api\V1\HomepageSectionController::class, 'deleteHeroImage'])->middleware('permission:products.manage');
+        Route::post('/homepage/parallax/images', [\App\Http\Controllers\Api\V1\HomepageSectionController::class, 'uploadParallaxImage'])->middleware('permission:products.manage');
+        Route::delete('/homepage/parallax/images', [\App\Http\Controllers\Api\V1\HomepageSectionController::class, 'deleteParallaxImage'])->middleware('permission:products.manage');
+        Route::post('/rituals/images', [\App\Http\Controllers\Api\V1\HomepageSectionController::class, 'uploadRitualImage'])->middleware('permission:products.manage');
+        Route::delete('/rituals/images', [\App\Http\Controllers\Api\V1\HomepageSectionController::class, 'deleteRitualImage'])->middleware('permission:products.manage');
         Route::post('/homepage/sections', [\App\Http\Controllers\Api\V1\HomepageSectionController::class, 'store'])->middleware('permission:products.manage');
         Route::patch('/homepage/sections/{section}', [\App\Http\Controllers\Api\V1\HomepageSectionController::class, 'update'])->middleware('permission:products.manage');
         Route::delete('/homepage/sections/{section}', [\App\Http\Controllers\Api\V1\HomepageSectionController::class, 'destroy'])->middleware('permission:products.manage');
