@@ -74,4 +74,4 @@ No product catalogue rows are imported or modified by homepage CMS operations.
 
 ## Ritual image
 
-The Ritual CMS keeps using the existing `image_url` field. Upload an image with `POST /api/v1/rituals/images` as multipart/form-data with the `image` field, then save the returned `data.image_url` in the normal create/update Ritual request. Use `DELETE /api/v1/rituals/images` with JSON `{"image_url":"..."}"}` to remove an uploaded Ritual image.
+The Ritual CMS keeps using the existing `image_url` field. Upload an image with `POST /api/v1/rituals/images` as multipart/form-data with the `image` field, then save the returned `data.image_url` in the normal create/update Ritual request. Use `DELETE /api/v1/rituals/images` with JSON `{"image_url":"..."}` to remove an uploaded Ritual image.
