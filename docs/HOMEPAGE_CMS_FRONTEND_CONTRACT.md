@@ -10,6 +10,8 @@ All admin endpoints require a Sanctum CRM token and the existing `products.view`
 - `POST /api/v1/homepage/sections` — create a section.
 - `PATCH /api/v1/homepage/sections/{section}` — update a section.
 - `DELETE /api/v1/homepage/sections/{section}` — delete a section.
+- `POST /api/v1/homepage/images` — upload a hero slide image (multipart field: `image`). Returns `data.image_url` and `data.path`.
+- `DELETE /api/v1/homepage/images` — remove a managed hero image (JSON field: `image_url`).
 
 Common fields: `key`, `type`, `title_en`, `title_ar`, `subtitle_en`, `subtitle_ar`, `image_url`, `link_url`, `sort_order`, `is_published`.
 
@@ -22,11 +24,11 @@ Each slide supports:
 - `subheading_en`, `subheading_ar`
 - `button_text_en`, `button_text_ar`
 - `button_url`
-- `background_image_url` (required)
+- `background_image_url` (required; use the public URL returned by `POST /api/v1/homepage/images` after uploading an image)
 - `sort_order` (optional, defaults to 0)
 - `is_published` (optional, defaults to true)
 
-There is no hard-coded slide count. At least one slide is required when creating/updating hero content. Unpublished slides are omitted from the public response.
+Hero image uploads accept JPG, JPEG, PNG, or WebP files up to 8 MB. Files are stored on the Laravel `public` disk under `homepage/hero-slides`; ensure `php artisan storage:link` is configured so returned URLs are publicly accessible. The upload and delete endpoints require the same authenticated `products.manage` permission as other CMS mutations. Existing external image URLs remain supported. There is no hard-coded slide count. At least one slide is required when creating/updating hero content. Unpublished slides are omitted from the public response.
 
 ## Build Your Routine
 
