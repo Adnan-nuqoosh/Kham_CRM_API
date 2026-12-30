@@ -7833,6 +7833,104 @@
         },
         "security": []
       }
+    },
+    "/api/v1/homepage/images": {
+      "post": {
+        "operationId": "post_homepage_images",
+        "tags": [
+          "Homepage",
+          "Media"
+        ],
+        "summary": "Upload a homepage hero slide background image (products.manage)",
+        "description": "Uploads an image to the Laravel public disk under homepage/hero-slides and returns its public URL for content.slides[].background_image_url.",
+        "security": [
+          {
+            "sanctumBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "image"
+                ],
+                "properties": {
+                  "image": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "JPG, JPEG, PNG or WebP image; maximum 8 MB."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Image uploaded; data contains image_url and path."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "delete_homepage_images",
+        "tags": [
+          "Homepage",
+          "Media"
+        ],
+        "summary": "Delete a managed homepage hero image (products.manage)",
+        "description": "Deletes an image only when its URL path is inside /storage/homepage/hero-slides/.",
+        "security": [
+          {
+            "sanctumBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "image_url"
+                ],
+                "properties": {
+                  "image_url": {
+                    "type": "string",
+                    "format": "uri",
+                    "maxLength": 1000
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Homepage hero image removed."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        }
+      }
     }
   },
   "components": {
