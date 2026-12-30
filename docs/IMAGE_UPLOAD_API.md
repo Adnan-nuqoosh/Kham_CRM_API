@@ -90,3 +90,45 @@ Keep entity creation and binary file upload separate:
 3. Upload image(s) using the new multipart endpoint.
 
 The user still sees one normal Add/Edit form in the frontend; the frontend performs the second upload request automatically after the entity is created.
+
+## Homepage CMS sections
+
+For sections with a top-level `image_url` (Banner, Featured, Promotion, Editorial, Custom, and Parallax), upload or replace the image directly on the existing section:
+
+```http
+POST /api/v1/homepage/sections/{section}/image
+Content-Type: multipart/form-data
+```
+
+Field: `image` — JPG/JPEG/PNG/WEBP, maximum 8 MB.
+
+Remove the image:
+
+```http
+DELETE /api/v1/homepage/sections/{section}/image
+```
+
+The endpoint updates `homepage_sections.image_url` and returns the refreshed section. Replacing an image deletes the previous file only if it is in a managed Homepage CMS upload directory. External image URLs are retained and never deleted.
+
+Hero slide images remain in the JSON `content.slides[].background_image_url` field. Upload a slide image with the existing `POST /api/v1/homepage/images` endpoint, then save the returned URL as part of the normal Homepage section payload. This keeps slide ordering and nested content updates under the existing section API.
+
+## Rituals
+
+Upload or replace a Ritual image:
+
+```http
+POST /api/v1/rituals/{ritual}/image
+Content-Type: multipart/form-data
+```
+
+Field: `image` — JPG/JPEG/PNG/WEBP, maximum 8 MB.
+
+Remove:
+
+```http
+DELETE /api/v1/rituals/{ritual}/image
+```
+
+These endpoints update the selected Ritual's existing `image_url` field directly and return the refreshed Ritual. Older generic `/api/v1/rituals/images` upload endpoints remain available for backward compatibility.
+
+All CMS image endpoints require Sanctum authentication and `products.manage`. No schema migration is required.
