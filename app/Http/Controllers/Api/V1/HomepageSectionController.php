@@ -1,18 +1,64 @@
 <?php
 
-namespace App\Http\Controllers\Api\V1;
+namespace App\\Http\\Controllers\\Api\\V1;
 
-use App\Http\Controllers\Controller;
-use App\Models\Category;
-use App\Models\HomepageSection;
-use App\Support\ApiResponse;
-use App\Support\PaginationMeta;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
+use App\\Http\\Controllers\\Controller;
+use App\\Models\\Category;
+use App\\Models\\HomepageSection;
+use App\\Support\\ApiResponse;
+use App\\Support\\PaginationMeta;
+use Illuminate\\Http\\Request;
+use Illuminate\\Support\\Facades\\Storage;
+use Illuminate\\Validation\\Rule;
+use Illuminate\\Validation\\ValidationException;
 
 class HomepageSectionController extends Controller
 {
     private const TYPES = ['hero', 'build_your_routine', 'parallax', 'banner', 'featured', 'promotion', 'editorial', 'custom'];
+
+    /**
+     * Upload a hero slide background image and return its public URL.
+     * The URL can then be saved in content.slides.*.background_image_url.
+     */
+    public function uploadHeroImage(Request $request)
+    {
+        $request->validate([
+            'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:8192'],
+        ]);
+
+        $path = $request->file('image')->store('homepage/hero-slides', 'public');
+
+        return ApiResponse::success([
+            'image_url' => Storage::disk('public')->url($path),
+            'path' => $path,
+        ], 'Homepage hero image uploaded.', 'HOMEPAGE_HERO_IMAGE_UPLOADED', 201)
+            ->header('Cache-Control', 'no-store');
+    }
+
+    /**
+     * Delete only images uploaded through the homepage hero image endpoint.
+     */
+    public function deleteHeroImage(Request $request)
+    {
+        $data = $request->validate([
+            'image_url' => ['required', 'url', 'max:1000'],
+        ]);
+
+        $path = parse_url($data['image_url'], PHP_URL_PATH);
+        $prefix = '/storage/homepage/hero-slides/';
+
+        if (!is_string($path) || !str_starts_with($path, $prefix)) {
+            throw ValidationException::withMessages([
+                'image_url' => ['Only uploaded homepage hero images can be removed here.'],
+            ]);
+        }
+
+        $relativePath = substr($path, strlen('/storage/'));
+        Storage::disk('public')->delete($relativePath);
+
+        return ApiResponse::success(null, 'Homepage hero image removed.', 'HOMEPAGE_HERO_IMAGE_DELETED')
+            ->header('Cache-Control', 'no-store');
+    }
 
     private function rules(bool $create, ?string $type): array
     {
@@ -26,7 +72,7 @@ class HomepageSectionController extends Controller
             'subtitle_en' => ['sometimes', 'nullable', 'string', 'max:5000'],
             'subtitle_ar' => ['sometimes', 'nullable', 'string', 'max:5000'],
             'image_url' => ['sometimes', 'nullable', 'url', 'max:1000'],
-            'link_url' => ['sometimes', 'nullable', 'string', 'max:1000', 'regex:/^(\/(?!\/)|https:\/\/)/'],
+            'link_url' => ['sometimes', 'nullable', 'string', 'max:1000', 'regex:/^(\\/(?!\\/)|https:\\/\\/)/'],
             'content' => ['sometimes', 'nullable', 'array'],
             'sort_order' => ['sometimes', 'integer', 'min:0', 'max:1000000'],
             'is_published' => ['sometimes', 'boolean'],
@@ -41,7 +87,7 @@ class HomepageSectionController extends Controller
             $rules['content.slides.*.subheading_ar'] = ['sometimes', 'nullable', 'string', 'max:5000'];
             $rules['content.slides.*.button_text_en'] = ['sometimes', 'nullable', 'string', 'max:100'];
             $rules['content.slides.*.button_text_ar'] = ['sometimes', 'nullable', 'string', 'max:100'];
-            $rules['content.slides.*.button_url'] = ['sometimes', 'nullable', 'string', 'max:1000', 'regex:/^(\/(?!\/)|https:\/\/)/'];
+            $rules['content.slides.*.button_url'] = ['sometimes', 'nullable', 'string', 'max:1000', 'regex:/^(\\/(?!\\/)|https:\\/\\/)/'];
             $rules['content.slides.*.background_image_url'] = ['required_with:content.slides', 'url', 'max:1000'];
             $rules['content.slides.*.sort_order'] = ['sometimes', 'integer', 'min:0', 'max:1000000'];
             $rules['content.slides.*.is_published'] = ['sometimes', 'boolean'];
