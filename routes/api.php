@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\{
     AuthController,
     CatalogController,
+    CmsImageController,
     CouponController,
     CustomerController,
     DashboardController,
