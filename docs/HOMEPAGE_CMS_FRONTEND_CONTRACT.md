@@ -75,3 +75,33 @@ No product catalogue rows are imported or modified by homepage CMS operations.
 ## Ritual image
 
 The Ritual CMS keeps using the existing `image_url` field. Upload an image with `POST /api/v1/rituals/images` as multipart/form-data with the `image` field, then save the returned `data.image_url` in the normal create/update Ritual request. Use `DELETE /api/v1/rituals/images` with JSON `{"image_url":"..."}` to remove an uploaded Ritual image.
+
+## Entity-bound image upload and removal
+
+For Homepage sections that use the common top-level `image_url` field (Banner, Featured, Promotion, Editorial, Custom, and Parallax), use the record-bound endpoints below. These endpoints save the returned image URL directly to the selected section; the frontend does not need a second PATCH request.
+
+Upload or replace:
+
+```http
+POST /api/v1/homepage/sections/{section}/image
+Content-Type: multipart/form-data
+```
+
+Field: `image` (JPG/JPEG/PNG/WEBP, maximum 8 MB).
+
+Remove:
+
+```http
+DELETE /api/v1/homepage/sections/{section}/image
+```
+
+The upload response returns the refreshed HomepageSection resource, including its saved `image_url`. Replacing an image removes the previous file only when it belongs to the managed Homepage CMS upload directories. External image URLs are never deleted.
+
+Ritual image upload follows the same record-bound pattern:
+
+- `POST /api/v1/rituals/{ritual}/image` — multipart field `image`, JPG/JPEG/PNG/WEBP, max 8 MB.
+- `DELETE /api/v1/rituals/{ritual}/image` — clears the Ritual's `image_url`.
+
+Both operations update the Ritual record directly and return the refreshed resource. Existing generic `/homepage/images`, `/homepage/parallax/images`, and `/rituals/images` endpoints remain available for backwards compatibility and for Hero slide uploads, where the image URL is stored inside the section's JSON slide array.
+
+All new routes require Sanctum authentication and `products.manage`. No database migration is required.

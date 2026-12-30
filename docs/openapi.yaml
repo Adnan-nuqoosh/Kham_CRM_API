@@ -168,6 +168,78 @@ paths:
         '401': {$ref: '#/components/responses/Unauthenticated'}
         '403': {$ref: '#/components/responses/Forbidden'}
         '404': {description: 'Section not found'}
+  /api/v1/homepage/sections/{section}/image:
+    parameters:
+      - in: path
+        name: section
+        required: true
+        schema: {type: integer}
+    post:
+      operationId: upload_homepage_section_image
+      tags: [Homepage]
+      summary: Upload or replace a Homepage section image (products.manage)
+      security: [{sanctumBearer: []}]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [image]
+              properties:
+                image: {type: string, format: binary, description: 'JPG, JPEG, PNG or WebP; maximum 8 MB'}
+      responses:
+        '201': {description: 'Image saved to the Homepage section image_url'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {description: 'Homepage section not found'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+    delete:
+      operationId: delete_homepage_section_image
+      tags: [Homepage]
+      summary: Remove a Homepage section image (products.manage)
+      security: [{sanctumBearer: []}]
+      responses:
+        '200': {description: 'Image removed and image_url cleared'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {description: 'Homepage section not found'}
+  /api/v1/rituals/{ritual}/image:
+    parameters:
+      - in: path
+        name: ritual
+        required: true
+        schema: {type: integer}
+    post:
+      operationId: upload_ritual_image
+      tags: [Rituals]
+      summary: Upload or replace a Ritual image (products.manage)
+      security: [{sanctumBearer: []}]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [image]
+              properties:
+                image: {type: string, format: binary, description: 'JPG, JPEG, PNG or WebP; maximum 8 MB'}
+      responses:
+        '201': {description: 'Image saved to the Ritual image_url'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {description: 'Ritual not found'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+    delete:
+      operationId: delete_ritual_image
+      tags: [Rituals]
+      summary: Remove a Ritual image (products.manage)
+      security: [{sanctumBearer: []}]
+      responses:
+        '200': {description: 'Image removed and image_url cleared'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {description: 'Ritual not found'}
   /api/v1/storefront/partners/apply:
     post:
       operationId: post_storefront_partners_apply
