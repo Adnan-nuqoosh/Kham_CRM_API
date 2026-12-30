@@ -17,47 +17,74 @@ class HomepageSectionController extends Controller
     private const TYPES = ['hero', 'build_your_routine', 'parallax', 'banner', 'featured', 'promotion', 'editorial', 'custom'];
 
     /**
-     * Upload a hero slide background image and return its public URL.
-     * The URL can then be saved in content.slides.*.background_image_url.
+     * Upload an image for a managed CMS area and return its public URL.
      */
-    public function uploadHeroImage(Request $request)
+    private function uploadManagedImage(Request $request, string $directory, string $label, string $code)
     {
         $request->validate([
             'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:8192'],
         ]);
 
-        $path = $request->file('image')->store('homepage/hero-slides', 'public');
+        $path = $request->file('image')->store($directory, 'public');
 
         return ApiResponse::success([
             'image_url' => Storage::disk('public')->url($path),
             'path' => $path,
-        ], 'Homepage hero image uploaded.', 'HOMEPAGE_HERO_IMAGE_UPLOADED', 201)
-            ->header('Cache-Control', 'no-store');
+        ], "{$label} image uploaded.", $code, 201)->header('Cache-Control', 'no-store');
     }
 
     /**
-     * Delete only images uploaded through the homepage hero image endpoint.
+     * Delete only an image uploaded for the matching managed CMS area.
      */
-    public function deleteHeroImage(Request $request)
+    private function deleteManagedImage(Request $request, string $directory, string $label, string $code)
     {
         $data = $request->validate([
             'image_url' => ['required', 'url', 'max:1000'],
         ]);
 
         $path = parse_url($data['image_url'], PHP_URL_PATH);
-        $prefix = '/storage/homepage/hero-slides/';
+        $prefix = '/storage/' . trim($directory, '/') . '/';
 
         if (!is_string($path) || !str_starts_with($path, $prefix)) {
             throw ValidationException::withMessages([
-                'image_url' => ['Only uploaded homepage hero images can be removed here.'],
+                'image_url' => ["Only uploaded {$label} images can be removed here."],
             ]);
         }
 
-        $relativePath = substr($path, strlen('/storage/'));
-        Storage::disk('public')->delete($relativePath);
+        Storage::disk('public')->delete(substr($path, strlen('/storage/')));
 
-        return ApiResponse::success(null, 'Homepage hero image removed.', 'HOMEPAGE_HERO_IMAGE_DELETED')
+        return ApiResponse::success(null, "{$label} image removed.", $code)
             ->header('Cache-Control', 'no-store');
+    }
+
+    public function uploadHeroImage(Request $request)
+    {
+        return $this->uploadManagedImage($request, 'homepage/hero-slides', 'Homepage hero', 'HOMEPAGE_HERO_IMAGE_UPLOADED');
+    }
+
+    public function deleteHeroImage(Request $request)
+    {
+        return $this->deleteManagedImage($request, 'homepage/hero-slides', 'Homepage hero', 'HOMEPAGE_HERO_IMAGE_DELETED');
+    }
+
+    public function uploadParallaxImage(Request $request)
+    {
+        return $this->uploadManagedImage($request, 'homepage/parallax', 'Homepage parallax', 'HOMEPAGE_PARALLAX_IMAGE_UPLOADED');
+    }
+
+    public function deleteParallaxImage(Request $request)
+    {
+        return $this->deleteManagedImage($request, 'homepage/parallax', 'Homepage parallax', 'HOMEPAGE_PARALLAX_IMAGE_DELETED');
+    }
+
+    public function uploadRitualImage(Request $request)
+    {
+        return $this->uploadManagedImage($request, 'rituals', 'Ritual', 'RITUAL_IMAGE_UPLOADED');
+    }
+
+    public function deleteRitualImage(Request $request)
+    {
+        return $this->deleteManagedImage($request, 'rituals', 'Ritual', 'RITUAL_IMAGE_DELETED');
     }
 
     private function rules(bool $create, ?string $type): array
